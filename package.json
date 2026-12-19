@@ -1,0 +1,9 @@
+{
+  "name": "fogport",
+  "version": "1.0.0",
+  "private": true,
+  "description": "霧港夜渡：5 到 10 人隱藏身分連線遊戲",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" }
+}

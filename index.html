@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a2527">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="霧港夜渡">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<link rel="icon" type="image/png" href="/icon-192.png">
+<title>霧港夜渡</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@700;900&display=swap" media="print" onload="this.media='all'">
+<style>
+:root{color-scheme:dark;--sea:#12393b;--deep:#0a2527;--foam:#e6f1ea;--mist:#a4c4bb;--line:#2d5a5a;--panel:#1a484a;--lamp:#ffe9b8;--red:#ff6f52;--good:#8fe0c8}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--sea);color:var(--foam);font:16px/1.55 system-ui,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;overflow-x:clip;overscroll-behavior-y:none;-webkit-tap-highlight-color:transparent}
+h1,h2,.serif{font-family:"Noto Serif TC","Songti TC",serif;line-height:1.15;margin:0;font-weight:900}
+h2{font-size:26px}p{margin:0}
+button,input{font:inherit;color:inherit}
+button{min-height:48px;border:0;border-radius:12px;padding:10px 18px;background:var(--panel);font-weight:700;cursor:pointer}
+button:disabled{opacity:.45;cursor:default}
+button.go{background:var(--foam);color:var(--deep)}button.bad{background:var(--red);color:#2b0c05}
+button.text{background:none;color:var(--mist);padding-inline:8px;font-weight:500}
+:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
+input{width:100%;min-height:52px;border:2px solid var(--line);border-radius:12px;background:var(--deep);padding:10px 14px}
+label{display:block;font-size:14px;color:var(--mist);margin-bottom:6px}
+#app{max-width:560px;margin:auto;min-height:100%;display:flex;flex-direction:column}
+main{flex:1;padding:20px max(16px,env(safe-area-inset-left)) 24px;display:flex;flex-direction:column;gap:18px}
+main:first-child{padding-top:max(20px,calc(env(safe-area-inset-top) + 10px))}
+.scene{display:block;width:100%;background:#2b6461}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.dim{color:var(--mist);font-size:14px}
+.bar{position:sticky;bottom:0;background:var(--deep);padding:14px 16px max(14px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;z-index:2}
+/* 航程 */
+.trip{background:var(--deep);padding:max(12px,env(safe-area-inset-top)) 16px 12px}
+.trip ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.trip li{text-align:center;font-size:13px;color:var(--mist)}
+.trip svg{display:block;margin:auto;width:46px;height:46px}
+.trip li.now{color:var(--foam);font-weight:700}
+.meta{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:14px;color:var(--mist)}
+.pips{display:inline-flex;gap:5px;margin-left:8px;vertical-align:middle}.pips i{width:11px;height:11px;border-radius:50%;border:2px solid var(--mist)}.pips i.x{background:var(--red);border-color:var(--red)}
+/* 座位 */
+.seats{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.seat{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;padding:8px 12px;border-radius:12px;background:var(--panel);text-align:left;font-weight:700;border:2px solid transparent}
+.seat.on{border-color:var(--lamp);background:#2a5f5c}.seat.off b{opacity:.5}
+.seat b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.seat .sp{flex:1}
+.seat small{font-size:13px;font-weight:500;color:var(--mist);white-space:nowrap}
+.seat small.r{color:var(--red)}.seat small.g{color:var(--good)}
+.seat .mini{min-height:44px;padding:4px 12px;background:var(--deep);font-size:14px}
+.face{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:var(--deep);font-weight:900}
+/* 結果 */
+.note{border-radius:14px;padding:14px 16px;background:var(--deep)}
+.note.good{background:#22665a}.note.evil{background:#7b2f24}
+.note strong{display:block;font-size:19px}
+.votes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px;font-size:14px}
+/* 身分卡 */
+.card{position:relative;border:0;width:100%;min-height:150px;border-radius:16px;background:var(--deep);padding:18px;text-align:left;font-weight:400;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none;display:flex;gap:16px;align-items:center}
+.card svg{flex:none;width:88px;height:112px}
+.card.slim{min-height:56px;padding:10px 16px;justify-content:center;background:var(--panel)}
+.card.good{background:#1f6a5c}.card.evil{background:#83301f}
+.opt{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);margin:0;font-size:16px;color:var(--foam);cursor:pointer}
+.opt input{width:26px;min-height:26px;height:26px;flex:none;accent-color:var(--lamp)}
+.opt small{display:block;color:var(--mist);font-size:14px}
+.code{font-size:50px;letter-spacing:.12em;line-height:1}
+.qr{background:#fff;border-radius:12px;padding:8px;flex:none!important;width:132px;height:132px}.qr svg{display:block;width:100%;height:100%}.qr:empty{display:none}
+details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700}
+details summary::before{content:"＋";margin-right:8px}details[open] summary::before{content:"－"}
+.log{border-top:1px solid var(--line);padding:10px 0;font-size:14px}
+#toast{position:fixed;left:16px;right:16px;bottom:100px;max-width:420px;margin:auto;background:var(--lamp);color:var(--deep);font-weight:700;padding:12px 16px;border-radius:12px;text-align:center;z-index:9;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.on{opacity:1}
+#net{position:sticky;top:0;z-index:5;background:var(--red);color:#2b0c05;text-align:center;font-weight:700;padding:max(6px,env(safe-area-inset-top)) 6px 6px}
+@keyframes bob{50%{transform:translateY(5px) rotate(-1deg)}}.boat{animation:bob 5s ease-in-out infinite;transform-origin:150px 190px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="net" hidden>連線中斷，重新連線中…</div>
+<div id="app"></div>
+<div id="toast" role="status"></div>
+<script>
+{
+const $ = s => document.querySelector(s), app = $('#app');
+const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+
+const ROLE = {
+  keeper: ['守塔人', '你看得見暗流。但別太明顯：最後若被獵燈人認出來，就會輸掉整局。'],
+  lamp:   ['掌燈人', '你看得見守塔人的燈光。若有假燈人在場，你會看到兩盞，分不出真假。'],
+  sailor: ['水手', '你沒有額外情報。靠發言、投票和觀察找出暗流。'],
+  hunter: ['獵燈人', '就算三趟船都平安抵達，只要你認出守塔人，暗流仍然獲勝。'],
+  decoy:  ['假燈人', '在掌燈人眼中，你和守塔人一模一樣。去混淆他。'],
+  shade:  ['沉影', '守塔人看不見你。放心裝成好人。'],
+  loner:  ['獨潮', '你不認識同伴，同伴也不認識你。但守塔人看得見你。'],
+  tide:   ['暗流', '和同伴合作，讓三趟船沉沒。'],
+};
+const SIDE = { good: '領航方', evil: '暗流方' };
+const TAG = { evil: ['暗流方', 'r'], ally: ['你的同伴', 'r'], maybe: ['守塔人的燈光？', 'g'] };
+const COLORS = ['#f2a48f', '#f4dd9c', '#a5dcc1', '#9ccfe0', '#d9b6dc', '#f3bdcb', '#c9d98b', '#e0c3a0', '#b7c1ea', '#8fd3d0'];
+
+// ── 插圖 ──
+const SCENE = `<svg class="scene" viewBox="0 0 400 250" role="img" aria-label="霧中的燈塔與夜渡船">
+<defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#1b4f52"/><stop offset="1" stop-color="#7fb3a6"/></linearGradient>
+<linearGradient id="bm" x1="1" x2="0"><stop stop-color="#ffe9b8" stop-opacity=".85"/><stop offset="1" stop-color="#ffe9b8" stop-opacity="0"/></linearGradient></defs>
+<path fill="url(#sk)" d="M0 0h400v250H0z"/><circle cx="72" cy="52" r="24" fill="#d8eadf" opacity=".75"/>
+<path d="M318 66 0 18v104z" fill="url(#bm)"/>
+<path d="M0 158q50-34 104-16t110-12 186 8v60H0z" fill="#5b9389" opacity=".6"/>
+<path d="M262 200q14-42 52-44 46 0 86 44z" fill="#123c3e"/><path d="M314 156q46 0 86 44h-60z" fill="#0c2c2e"/>
+<path d="M304 80h30l8 80h-46z" fill="#e6f1ea"/><path d="M320 80h14l8 80h-18z" fill="#a9c6bd"/>
+<path d="M302 100h34l2 18h-38zM299 134h41l2 18h-45z" fill="#d95a41"/><path d="M299 76h40v6h-40z" fill="#0c2c2e"/>
+<path d="M306 56h26v20h-26z" fill="#ffe9b8"/><path d="M302 57q17-24 34 0z" fill="#d95a41"/><path d="M318 57v19" stroke="#0c2c2e" stroke-width="2"/>
+<path d="M0 190q50-9 100 0t100 0 100 0 100 0v60H0z" fill="#24605f"/>
+<g class="boat"><path d="M66 186h172l-22 34H92z" fill="#0c2c2e"/><path d="M66 186h172l-4 7H70z" fill="#d95a41"/>
+<path d="M104 160h88v26h-88z" fill="#e6f1ea"/><path d="M160 160h32v26h-32z" fill="#a9c6bd"/><path d="M98 153h100v8H98z" fill="#0c2c2e"/>
+<path d="M112 168h12v10h-12zM132 168h12v10h-12z" fill="#ffcf7d"/><path d="M152 130h16v24h-16z" fill="#d95a41"/><path d="M160 130h8v24h-8z" fill="#a63d29"/>
+<path d="M162 126q10-14 26-10t28-10" fill="none" stroke="#d8eadf" stroke-width="7" stroke-linecap="round" opacity=".55"/><circle cx="222" cy="174" r="5" fill="#ffe9b8"/></g>
+<path d="M0 216q40-9 80 0t80 0 80 0 80 0 80 0v34H0z" fill="#174b4c"/><path d="M0 208q90-14 190-2t210-6" fill="none" stroke="#d8eadf" stroke-width="9" opacity=".16"/></svg>`;
+const HOLD = { // 每個角色手上的東西
+  keeper: '<path d="M60 62h16l4 34H56z" fill="#e6f1ea"/><path d="M58 50h20v12H58z" fill="#ffe9b8"/><path d="M55 51q13-16 26 0z" fill="#d95a41"/>',
+  lamp: '<path d="M68 48v8" stroke="#0a2527" stroke-width="3"/><path d="M58 56h20v26H58z" fill="#ffe9b8"/><path d="M55 53h26v5H55zM55 80h26v5H55z" fill="#0a2527"/>',
+  decoy: '<path d="M68 48v8" stroke="#0a2527" stroke-width="3"/><path d="M58 56h20v26H58z" fill="#ff6f52"/><path d="M55 53h26v5H55zM55 80h26v5H55z" fill="#0a2527"/>',
+  sailor: '<path d="M68 54v40M58 62h20M52 80q4 16 16 16t16-16" fill="none" stroke="#ffe9b8" stroke-width="5" stroke-linecap="round"/>',
+  hunter: '<path d="M54 98 78 50" stroke="#e6f1ea" stroke-width="5" stroke-linecap="round"/><path d="m80 44 2 18-14-8z" fill="#ffe9b8"/>',
+  shade: '<path d="M52 92q8-14 16 0t16 0M52 78q8-14 16 0t16 0" fill="none" stroke="#a4c4bb" stroke-width="5" stroke-linecap="round"/>',
+  loner: '<path d="M54 88q0-34 28-34-10 8-4 16t-4 18z" fill="#a4c4bb"/>',
+  tide: '<path d="M54 60h28l-4 34H58z" fill="#0a2527"/><path d="m68 66 3 8 7 1-6 5 2 8-6-5-6 5 2-8-6-5 7-1z" fill="#ff6f52"/>',
+};
+const portrait = r => {
+  const evil = 'hunter decoy shade loner tide'.includes(r), coat = evil ? '#3b1712' : '#12393b', dk = evil ? '#260d09' : '#0a2527';
+  return `<svg viewBox="0 0 88 112" aria-hidden="true"><rect width="88" height="112" rx="12" fill="${evil ? '#b9492f' : '#4fa08d'}"/><path d="M8 112q0-46 34-46t34 46z" fill="${coat}"/><path d="M42 66q34 0 34 46H46z" fill="${dk}"/><circle cx="42" cy="46" r="17" fill="#f1cdb0"/><path d="M42 29a17 17 0 0 1 0 34z" fill="#d7a583"/>${evil
+    ? `<path d="M20 58Q18 18 42 16t22 42q-4-22-22-22T20 58z" fill="${dk}"/><path d="M33 46h6M46 46h6" stroke="#260d09" stroke-width="3"/>`
+    : `<path d="M22 38q2-18 20-18t20 18z" fill="#e6f1ea"/><path d="M20 36h44v6H20z" fill="${dk}"/><circle cx="36" cy="48" r="2"/><circle cx="48" cy="48" r="2"/>`}${HOLD[r]}</svg>`;
+};
+const shipIcon = (st, n) => `<svg viewBox="0 0 46 46" aria-hidden="true"><circle cx="23" cy="23" r="21" fill="${st === 'win' ? '#8fe0c8' : st === 'lose' ? '#ff6f52' : '#12393b'}" stroke="${st === 'now' ? '#ffe9b8' : '#2d5a5a'}" stroke-width="${st ? 3 : 2}"/>${
+  st === 'win' ? '<path d="M10 27h26l-5 8H15zM22 10v15H12zM24 14v11h8z" fill="#0a2527"/>'
+  : st === 'lose' ? '<path d="m13 14 18 14-4 5-15-8zM8 32q4-5 8 0t8 0 8 0 6 0" fill="#2b0c05" stroke="#2b0c05" stroke-width="2"/>'
+  : `<text x="23" y="30" text-anchor="middle" font-size="20" font-weight="800" fill="${st === 'now' ? '#ffe9b8' : '#a4c4bb'}">${n}</text>`}</svg>`;
+
+// ── 連線 ──
+const slot = 'fog' + (new URLSearchParams(location.search).get('p') || ''); // ?p=2 可在同一瀏覽器模擬另一位玩家
+const store = { get(k) { try { return localStorage.getItem(slot + k) || ''; } catch { return ''; } }, set(k, v) { try { localStorage.setItem(slot + k, v); } catch {} } };
+let token = store.get('token');
+if (!token) { token = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join(''); store.set('token', token); }
+let code = '', S = null, run = 0, peek = false, sel = null, arm = null, busy = false, open = new Set();
+
+const post = async (url, body, signal) => {
+  const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token, code, ...body }), signal });
+  const j = await r.json();
+  if (!r.ok) throw Object.assign(new Error(j.error), { status: r.status });
+  return j;
+};
+let toastT;
+const toast = m => { const t = $('#toast'); t.textContent = m; t.className = 'on'; clearTimeout(toastT); toastT = setTimeout(() => t.className = '', 2600); };
+const act = async (name, body) => {
+  if (busy) return;
+  busy = true;
+  const slow = setTimeout(() => toast('伺服器啟動中，請稍等…'), 2500);
+  try { return await post('/api', { act: name, ...body }); }
+  catch (e) { toast(e.status ? e.message : '連線不穩，請再試一次'); }
+  finally { busy = false; clearTimeout(slow); }
+};
+let ctl;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function listen() {
+  const mine = ++run;
+  let v = 0;
+  while (mine === run) {
+    ctl = new AbortController();
+    const kill = setTimeout(() => ctl.abort(), 28000);
+    try {
+      const s = await post('/poll', { v }, ctl.signal);
+      if (mine !== run) return;
+      $('#net').hidden = true;
+      if (s.v !== v) { v = s.v; update(s); }
+    } catch (e) {
+      if (mine !== run) return;
+      if (e.status === 410) { leaveLocal(); toast(e.message); return; }
+      $('#net').hidden = false;
+      await sleep(1200);
+    } finally { clearTimeout(kill); }
+  }
+}
+// 手機從背景回來時立刻重新同步
+document.addEventListener('visibilitychange', () => { if (!document.hidden && code) { listen(); wake(); } });
+const wake = () => navigator.wakeLock?.request('screen').catch(() => {});
+function enter(c) { code = c; store.set('code', c); history.replaceState(null, '', '#' + c); wake(); listen(); }
+function leaveLocal() { run++; code = ''; S = null; store.set('code', ''); history.replaceState(null, '', location.pathname + location.search); $('#net').hidden = true; home(); }
+function update(s) {
+  if (S?.game?.phase !== s.game?.phase) { sel = null; arm = null; if (S) scrollTo(0, 0); }
+  if (sel && !s.players.some(p => p.id === sel)) sel = null;
+  S = s;
+  draw();
+}
+
+// ── 畫面 ──
+const nm = id => esc(S.players.find(p => p.id === id)?.name ?? '？');
+const names = ids => ids.map(nm).join('、') || '無';
+const face = id => { const i = S.players.findIndex(p => p.id === id); return `<span class="face" style="background:${COLORS[i % 10]}">${esc([...S.players[i].name][0])}</span>`; };
+const isHost = () => S.host === S.me;
+
+function home() {
+  const want = location.hash.slice(1).toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
+  app.innerHTML = `${SCENE}<main><div><h1 style="font-size:44px">霧港夜渡</h1><p style="margin-top:8px">五趟船，一群水手，有人想讓船沉。5 到 10 人，各用自己的手機。</p></div>
+  <div><label for="name">你的名字</label><input id="name" maxlength="10" autocomplete="nickname" value="${esc(store.get('name'))}"></div>
+  <div><label for="code">房間代碼（加入別人的房間時填）</label><input id="code" maxlength="4" autocapitalize="characters" autocomplete="off" value="${want}" style="text-transform:uppercase;letter-spacing:.2em;font-weight:700"></div>
+  <div class="row"><button class="${want ? 'go' : ''}" data-do="join">加入房間</button><button class="${want ? '' : 'go'}" data-do="create">開新房間</button></div>${install()}${rules()}</main>`;
+}
+// ── 安裝成手機 app ──
+const standalone = matchMedia('(display-mode:standalone)').matches || navigator.standalone === true;
+const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+let prompter = null;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); prompter = e; if (!code) { const b = $('#install'); if (b) b.outerHTML = install(); } });
+const install = () => standalone ? '' : prompter ? '<button id="install" data-do="install">安裝到手機</button>'
+  : `<details id="install" data-k="install" ${open.has('install') ? 'open' : ''}><summary>安裝到手機</summary><p style="padding-bottom:12px">${ios
+    ? '用 Safari 打開這一頁，點分享按鈕，再選「加入主畫面」。之後從主畫面的燈塔圖示開啟，輸入房間代碼就能加入。'
+    : '用 Chrome 打開這一頁，點右上角選單，再選「安裝應用程式」或「加到主畫面」。'}</p></details>`;
+if (isSecureContext) navigator.serviceWorker?.register('/sw.js').catch(() => {});
+
+const rules = () => `<details data-k="rules" ${open.has('rules') ? 'open' : ''}><summary>怎麼玩</summary><div style="display:grid;gap:10px;padding-bottom:12px">
+<p>玩家分成<b>領航方</b>和<b>暗流方</b>。領航方要讓三趟船平安抵達，暗流方要弄沉三趟。</p>
+<p><b>組隊：</b>船長輪流當，每趟挑出指定人數的船員。</p>
+<p><b>表決：</b>所有人同時投票，贊成要過半，平手算否決。同一趟連續五次否決，暗流直接獲勝。</p>
+<p><b>出航：</b>船員祕密選「護航」或「鑿船」，領航方只能護航。有一個人鑿船就沉；7 人以上的第四趟要兩個人才會沉。</p>
+<p><b>指認：</b>三趟平安抵達後，獵燈人有一次機會指認守塔人，猜中就由暗流逆轉獲勝。</p>
+<p><b>羅盤（選用）：</b>第二、三、四趟結束後，持有者可查驗一人的陣營，然後把羅盤交給他。</p></div></details>`;
+
+const myCard = big => {
+  const m = S.game.my, [t, d] = ROLE[m.role];
+  if (!peek) return `<button class="card ${big ? '' : 'slim'}" data-hold style="justify-content:center;font-weight:700">${big ? '<span style="text-align:center"><span class="serif" style="font-size:24px;display:block">按住看身分</span><span class="dim">放開就會蓋起來，小心旁邊的人</span></span>' : '按住看我的身分與情報'}</button>`;
+  const info = [...m.sees.map(s => [s.id, ...TAG[s.tag]]), ...m.checks.map(c => [c.id, '羅盤：' + SIDE[c.side], ''])];
+  return `<button class="card ${m.side}" data-hold>${portrait(m.role)}<span><span>${SIDE[m.side]}</span><span class="serif" style="font-size:28px;display:block;margin:2px 0 6px">${t}</span><span style="font-size:14px;display:block">${d}</span>${info.map(([id, l]) => `<span style="display:block;margin-top:6px"><b>${nm(id)}</b>　${l}</span>`).join('')}</span></button>`;
+};
+
+// 座位清單；pickable(id) 決定可不可以點
+const seats = (o = {}) => `<ul class="seats">${S.players.map(p => {
+  const g = S.game, on = o.on?.includes(p.id), tags = [];
+  if (p.id === S.me) tags.push('<small>你</small>');
+  if (g && g.leader === p.id && ['team', 'vote', 'quest'].includes(g.phase)) tags.push('<small>船長</small>');
+  if (g?.compass?.holder === p.id && g.phase !== 'over') tags.push('<small>羅盤</small>');
+  if (!p.online) tags.push('<small class="r">離線</small>');
+  if (o.tag) tags.push(o.tag(p.id) || '');
+  const body = `${face(p.id)}<b>${esc(p.name)}</b><span class="sp"></span>${tags.join('')}`, cls = `seat${on ? ' on' : ''}${p.online ? '' : ' off'}`;
+  return `<li>${o.pick?.(p.id) ? `<button class="${cls}" data-pick="${p.id}" aria-pressed="${!!on}">${body}</button>` : `<div class="${cls}">${body}${o.tail?.(p.id) || ''}</div>`}</li>`;
+}).join('')}</ul>`;
+
+const joinURL = () => (/^(localhost|127\.)/.test(location.hostname) && S.lan ? S.lan : location.origin) + '/#' + S.code;
+const OPT = [
+  ['lamp', '掌燈人', '領航方。看得見守塔人'], ['decoy', '假燈人', '暗流方。在掌燈人眼中像守塔人'],
+  ['shade', '沉影', '暗流方。守塔人看不見他'], ['loner', '獨潮', '暗流方。和同伴互不相識'], ['compass', '羅盤', '道具。中途可查驗別人的陣營，建議 7 人以上'],
+];
+const EVIL = { 5: 2, 6: 2, 7: 3, 8: 3, 9: 3, 10: 4 };
+function lobby() {
+  const n = S.players.length, h = isHost(), ev = EVIL[n], extra = ['decoy', 'shade', 'loner'].filter(k => S.opts[k]).length;
+  const why = n < 5 ? `還差 ${5 - n} 人才能開始` : extra > ev - 1 ? `${n} 人局最多選 ${ev - 1} 個暗流特殊角色` : '';
+  return `<main><div class="row" style="align-items:center"><div><p class="dim">房間代碼</p><p class="serif code">${S.code}</p><button data-do="copy" style="margin-top:14px">${navigator.share ? '邀請朋友' : '複製邀請連結'}</button></div><div class="qr" id="qr"></div></div>
+  <section><h2>船員 ${n} 人</h2><p class="dim" style="margin:4px 0 10px">${n >= 5 ? `領航方 ${n - ev} 人，暗流方 ${ev} 人。` : ''}順序就是輪流當船長的順序，最好跟實際座位一樣。</p>
+  ${seats({ tag: id => id === S.host ? '<small>房主</small>' : '', tail: id => h ? `<button class="mini" data-do="up" data-id="${id}" aria-label="上移 ${nm(id)}">上移</button>${id === S.me ? '' : `<button class="mini" data-do="kick" data-id="${id}" aria-label="移除 ${nm(id)}">移除</button>`}` : '' })}</section>
+  <section><h2>角色與道具</h2><p class="dim" style="margin:4px 0">守塔人和獵燈人每局都有。${h ? '' : '其他由房主決定。'}</p>${OPT.map(([k, t, d]) => `<label class="opt"><input type="checkbox" id="o-${k}" data-opt="${k}" ${S.opts[k] ? 'checked' : ''} ${h ? '' : 'disabled'}><span><b>${t}</b><small>${d}</small></span></label>`).join('')}</section>
+  ${rules()}<button class="text" data-do="leave">${arm === 'leave' ? '再按一次就離開' : '離開房間'}</button></main>
+  <div class="bar">${h ? `<button class="go" data-do="start" ${why ? 'disabled' : ''}>${why || '發身分，開始遊戲'}</button>` : `<p style="text-align:center">${why || '等房主開始遊戲'}</p>`}</div>`;
+}
+
+const trip = () => {
+  const g = S.game;
+  return `<header class="trip"><ol>${g.sizes.map((s, i) => { const r = g.results[i], now = !r && i === g.round && g.phase !== 'over' && g.phase !== 'hunt';
+    return `<li class="${now ? 'now' : ''}">${shipIcon(r ? (r.win ? 'win' : 'lose') : now ? 'now' : '', i + 1)}${r ? (r.win ? '抵達' : '沉沒') : s + ' 人' + (i === 3 && g.twoFail ? '*' : '')}</li>`; }).join('')}</ol>
+  <div class="meta"><span>否決<span class="pips" aria-label="${g.rejects} 次">${[0, 1, 2, 3, 4].map(i => `<i class="${i < g.rejects ? 'x' : ''}"></i>`).join('')}</span></span><span>${g.twoFail ? '* 兩人鑿船才沉' : '房間 ' + S.code}</span></div></header>`;
+};
+const lastNote = () => {
+  const l = S.game.last;
+  if (!l) return '';
+  if (l.type === 'quest') return `<div class="note ${l.win ? 'good' : 'evil'}"><strong>第 ${l.round + 1} 趟${l.win ? '平安抵達' : '沉沒了'}</strong>${l.fails ? `船上有 ${l.fails} 人鑿船。` : '沒有人鑿船。'}<div style="font-size:14px;margin-top:4px">船員：${names(l.team)}</div></div>`;
+  return `<div class="note"><strong>${l.ok ? '表決通過' : '表決否決'}　${l.yes.length} 比 ${l.no.length}</strong><span class="dim">${nm(l.leader)} 提名：${names(l.team)}</span><div class="votes"><span><b>贊成</b><br>${names(l.yes)}</span><span><b>反對</b><br>${names(l.no)}</span></div></div>`;
+};
+const logs = () => {
+  const g = S.game, c = g.compass;
+  return `<details data-k="log" ${open.has('log') ? 'open' : ''}><summary>表決與航行紀錄</summary>${g.log.length ? [...g.log].reverse().map(l => `<div class="log"><b>第 ${l.round + 1} 趟　${nm(l.leader)} 提名 ${names(l.team)}</b><br>贊成：${names(l.yes)}<br>反對：${names(l.no)}<br>${l.ok ? (l.win === undefined ? '通過，航行中' : l.win ? `抵達${l.fails ? `（${l.fails} 人鑿船）` : ''}` : `沉沒（${l.fails} 人鑿船）`) : '否決'}</div>`).join('') : '<p class="dim">還沒有紀錄。</p>'}${c?.log.length ? `<div class="log"><b>羅盤</b><br>${c.log.map(x => `${nm(x.by)} 查驗了 ${nm(x.to)}`).join('<br>')}</div>` : ''}</details>
+  <details data-k="roles" ${open.has('roles') ? 'open' : ''}><summary>本局有哪些角色</summary>${[...new Set(g.inPlay)].map(r => { const n = g.inPlay.filter(x => x === r).length; return `<div class="log"><b>${ROLE[r][0]}${n > 1 ? ' ×' + n : ''}</b>　${SIDE['hunter decoy shade loner tide'.includes(r) ? 'evil' : 'good']}</div>`; }).join('')}</details>${rules()}
+  ${isHost() && g.phase !== 'over' ? `<button class="text" data-do="again">${arm === 'again' ? '再按一次就結束這局' : '結束這局，回到大廳'}</button>` : ''}
+  <button class="text" data-do="exit">${arm === 'exit' ? '再按一次就回首頁（輸入代碼可以回來）' : '先回首頁'}</button>`;
+};
+
+function game() {
+  const g = S.game, me = S.me, cap = g.leader === me, size = g.sizes[g.round], done = id => g.done.includes(id);
+  const doneTag = id => done(id) ? '<small class="g">完成</small>' : '';
+  const wait = ids => { const w = ids.filter(i => !done(i)); return `<p style="text-align:center">等 ${names(w)}</p>`; };
+  const all = S.players.map(p => p.id);
+  let body = '', bar = '';
+  if (g.phase === 'reveal') {
+    body = `<h2>你的身分</h2>${myCard(true)}${seats({ tag: doneTag })}`;
+    bar = done(me) ? wait(all) : '<button class="go" data-do="ready">我看完了</button>';
+  } else if (g.phase === 'team') {
+    body = `${lastNote()}<div><h2>${cap ? `你是船長，挑 ${size} 位船員` : `${nm(g.leader)} 正在挑 ${size} 位船員`}</h2><p class="dim" style="margin-top:4px">${g.rejects === 4 ? '最後一次機會：這次再否決，暗流就獲勝。' : '大家討論，船長做決定。船長可以選自己。'}</p></div>${seats({ on: g.pick, pick: cap ? () => true : null })}`;
+    bar = cap ? `<button class="go" data-do="propose" ${g.pick.length === size ? '' : 'disabled'}>${g.pick.length === size ? '送出名單，開始表決' : `已選 ${g.pick.length} / ${size}`}</button>` : `<p style="text-align:center">船長已選 ${g.pick.length} / ${size}</p>`;
+  } else if (g.phase === 'vote') {
+    body = `<div><h2>讓這組人出航嗎？</h2><p style="margin-top:6px">${nm(g.leader)} 提名：<b>${names(g.pick)}</b></p></div>${seats({ on: g.pick, tag: id => done(id) ? '<small class="g">已投</small>' : '' })}`;
+    bar = done(me) ? `<p style="text-align:center">你投了${g.my.sent ? '贊成' : '反對'}</p>${wait(all)}` : '<div class="row"><button class="go" data-do="yes">贊成</button><button class="bad" data-do="no">反對</button></div>';
+  } else if (g.phase === 'quest') {
+    const inn = g.pick.includes(me);
+    body = `${lastNote()}<div><h2>${inn ? '你在船上，選擇行動' : '船出航了'}</h2><p class="dim" style="margin-top:4px">${inn ? '沒有人會知道是誰選的，只會公布鑿船人數。' : '等船員回報。'}</p></div>${seats({ on: g.pick, tag: id => g.pick.includes(id) ? (done(id) ? '<small class="g">已行動</small>' : '<small>航行中</small>') : '' })}`;
+    bar = inn && !done(me) ? '<div class="row"><button class="go" data-do="sail">護航</button><button class="bad" data-do="sink">鑿船</button></div>' : wait(g.pick);
+  } else if (g.phase === 'compass') {
+    const c = g.compass, mine = c.holder === me;
+    body = `${lastNote()}<div><h2>${mine ? '用羅盤查驗一個人' : `${nm(c.holder)} 正在使用羅盤`}</h2><p class="dim" style="margin-top:4px">${mine ? '只有你會知道他的陣營，之後羅盤會交給他。' : '查驗結果只有持有者看得到。'}</p></div>${seats({ on: [sel], pick: mine ? id => !c.past.includes(id) : null })}`;
+    bar = mine ? `<button class="go" data-do="compass" ${sel ? '' : 'disabled'}>${sel ? '查驗 ' + nm(sel) : '選一位玩家'}</button>` : `<p style="text-align:center">等 ${nm(c.holder)}</p>`;
+  } else if (g.phase === 'hunt') {
+    const mine = g.hunter === me;
+    body = `${lastNote()}<div><h2>${mine ? '認出守塔人' : `獵燈人是 ${nm(g.hunter)}`}</h2><p class="dim" style="margin-top:4px">${mine ? '先和同伴討論，只有一次機會。' : '三趟船都到了，他還有一次機會指認守塔人。暗流方可以公開討論。'}</p></div>${seats({ on: [sel], pick: mine ? id => id !== me && !g.my.sees.some(s => s.id === id) : null })}`;
+    bar = mine ? `<button class="bad" data-do="hunt" ${sel ? '' : 'disabled'}>${sel ? '指認 ' + nm(sel) : '選一位玩家'}</button>` : `<p style="text-align:center">等 ${nm(g.hunter)} 指認</p>`;
+  } else {
+    const e = g.end, why = { rejects: '連續五次否決，船始終沒能出港。', sunk: '三趟船都沉沒了。', hit: `獵燈人認出了守塔人 ${nm(e.target)}。`, miss: `獵燈人指認了 ${nm(e.target)}，但認錯人了。` }[e.why];
+    body = `<div class="note ${e.side}" style="padding:22px"><h2 style="font-size:36px">${SIDE[e.side]}獲勝</h2><p style="margin-top:8px">${why}</p><p style="margin-top:4px;font-weight:700">${g.my.side === e.side ? '你贏了' : '你輸了'}</p></div>
+    ${seats({ on: [e.target], tag: id => `<small class="${'hunter decoy shade loner tide'.includes(g.roles[id]) ? 'r' : 'g'}" style="font-size:15px;font-weight:700">${ROLE[g.roles[id]][0]}</small>` })}`;
+    bar = isHost() ? '<button class="go" data-do="again">再來一局</button>' : '<p style="text-align:center">等房主開下一局</p>';
+  }
+  return `${trip()}<main>${body}${g.phase !== 'reveal' && g.phase !== 'over' ? myCard(false) : ''}${logs()}</main><div class="bar">${bar}</div>`;
+}
+
+function draw() {
+  if (S.waiting) { app.innerHTML = `${SCENE}<main><h2>等房主同意</h2><p>房間 ${esc(S.code)} 裡已經有這個名字。房主同意後，你就會接回原本的座位。</p><button data-do="quit">取消</button></main>`; return; }
+  const f = document.activeElement, key = f?.dataset && ['do', 'id', 'pick', 'opt'].filter(k => f.dataset[k]).map(k => `[data-${k}="${f.dataset[k]}"]`).join('');
+  app.innerHTML = (S.claims.length ? `<div class="note" style="border-radius:0;background:#7a5a1c;padding-top:max(14px,env(safe-area-inset-top))">${S.claims.map(c => `<p><b>${esc(c.name)}</b> 想用新裝置接回座位，是本人嗎？</p><div class="row" style="margin-top:8px"><button class="go" data-do="claim" data-id="${c.id}">是，讓他回來</button><button data-do="deny" data-id="${c.id}">不是</button></div>`).join('')}</div>` : '') + (S.game ? game() : lobby());
+  if (key) app.querySelector(key)?.focus({ preventScroll: true });
+  if (!S.game) qr();
+}
+// QR code 函式庫由本伺服器提供（qrcode-generator，MIT 授權）
+let qrLib;
+function qr() {
+  qrLib ??= new Promise((ok, no) => { const s = document.createElement('script'); s.src = '/qrcode.js'; s.onload = ok; s.onerror = no; document.head.append(s); });
+  qrLib.then(() => { const box = $('#qr'); if (!box || !S) return; const q = qrcode(0, 'M'); q.addData(joinURL()); q.make(); box.innerHTML = q.createSvgTag({ scalable: true, margin: 0 }); }, () => {});
+}
+async function copy() {
+  const u = joinURL();
+  if (navigator.share) { try { await navigator.share({ title: '霧港夜渡', text: `房間代碼 ${S.code}`, url: u }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+  try { await navigator.clipboard.writeText(u); toast('已複製邀請連結'); }
+  catch { // http 區網沒有剪貼簿 API
+    const t = document.createElement('textarea'); t.value = u; document.body.append(t); t.select();
+    const ok = document.execCommand('copy'); t.remove(); toast(ok ? '已複製邀請連結' : u);
+  }
+}
+
+// ── 操作 ──
+const confirmTwice = k => { if (arm === k) { arm = null; return true; } arm = k; draw(); setTimeout(() => { if (arm === k) { arm = null; if (S) draw(); } }, 3000); return false; };
+async function enterRoom(kind) {
+  const name = $('#name').value.trim(), c = $('#code').value.trim().toUpperCase();
+  if (!name) { toast('請先輸入名字'); $('#name').focus(); return; }
+  if (kind === 'join' && c.length !== 4) { toast('請輸入 4 個字母的房間代碼'); $('#code').focus(); return; }
+  store.set('name', name);
+  const r = await act(kind, { name, code: c });
+  if (r) enter(r.code);
+}
+const DO = {
+  create: () => enterRoom('create'), join: () => enterRoom('join'), copy, quit: leaveLocal,
+  install: async () => { const p = prompter; prompter = null; await p.prompt(); if (!code) $('#install').outerHTML = install(); },
+  exit: () => { if (confirmTwice('exit')) leaveLocal(); },
+  leave: async () => { if (confirmTwice('leave')) { run++; if (await act('leave')) leaveLocal(); else listen(); } },
+  again: () => { if (S.game.phase === 'over' || confirmTwice('again')) act('again'); },
+  yes: () => act('vote', { yes: true }), no: () => act('vote', { yes: false }),
+  sail: () => act('quest', { card: 'sail' }), sink: () => act('quest', { card: 'sink' }),
+  compass: () => act('compass', { id: sel }), hunt: () => act('hunt', { id: sel }),
+  claim: id => act('claim', { id, ok: true }), deny: id => act('claim', { id, ok: false }),
+};
+app.addEventListener('click', e => {
+  const b = e.target.closest('[data-do],[data-pick]');
+  if (!b || b.disabled) return;
+  if (b.dataset.pick) { if (S.game.phase === 'team') act('pick', { id: b.dataset.pick }); else { sel = b.dataset.pick; draw(); } return; }
+  const k = b.dataset.do;
+  DO[k] ? DO[k](b.dataset.id) : act(k, { id: b.dataset.id });
+});
+app.addEventListener('change', async e => { const k = e.target.dataset.opt; if (k && !await act('opt', { key: k, on: e.target.checked })) draw(); });
+app.addEventListener('toggle', e => { const k = e.target.dataset?.k; if (k) open[e.target.open ? 'add' : 'delete'](k); }, true);
+app.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && (e.target.id === 'code' || e.target.id === 'name')) enterRoom($('#code').value.trim() ? 'join' : 'create');
+  if (e.key === ' ' && e.target.closest('[data-hold]') && !e.repeat) { e.preventDefault(); show(true); }
+});
+const show = on => { if (peek !== on) { peek = on; if (S?.game) { draw(); if (on) $('[data-hold]')?.focus({ preventScroll: true }); } } };
+app.addEventListener('pointerdown', e => { if (e.target.closest('[data-hold]')) { e.preventDefault(); show(true); } });
+for (const ev of ['pointerup', 'pointercancel', 'blur']) addEventListener(ev, () => show(false));
+addEventListener('keyup', e => { if (e.key === ' ') show(false); });
+app.addEventListener('contextmenu', e => { if (e.target.closest('[data-hold]')) e.preventDefault(); });
+
+home();
+const back = store.get('code'), hash = location.hash.slice(1).toUpperCase();
+if (back && (!hash || hash === back)) enter(back);
+}
+</script>
+</body>
+</html>
