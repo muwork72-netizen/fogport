@@ -94,7 +94,7 @@ function startGame(room) {
   const n = room.players.length;
   must(n >= 5 && n <= MAX, '需要 5 到 10 位玩家');
   const o = room.opts, extra = EVIL_OPTS.filter(k => o[k]);
-  must(extra.length <= EVIL[n] - 1, `${n} 人局最多只能加入 ${EVIL[n] - 1} 個暗流特殊角色`);
+  must(extra.length <= EVIL[n] - 1, `${n} 人局最多只能加入 ${EVIL[n] - 1} 個壞人特殊角色`);
   const bag = ['keeper', 'hunter', ...extra];
   while (bag.filter(r => SIDE[r] === 'evil').length < EVIL[n]) bag.push('tide');
   if (o.lamp) bag.push('lamp');
@@ -196,7 +196,7 @@ const ACTS = {
     must(g.pick.includes(p.id), '你不在這趟船上');
     must(!(p.id in g.sent), '你已經交出行動了');
     must(b.card === 'sail' || b.card === 'sink', '請選擇行動');
-    must(b.card === 'sail' || SIDE[g.roles[p.id]] === 'evil', '領航方只能選「護航」');
+    must(b.card === 'sail' || SIDE[g.roles[p.id]] === 'evil', '好人方只能選「護航」');
     g.sent[p.id] = b.card;
     if (g.pick.every(i => i in g.sent)) tallyQuest(g);
   },
@@ -210,8 +210,8 @@ const ACTS = {
   },
   hunt(room, p, b) {
     const g = inPhase(room, 'hunt');
-    must(g.roles[p.id] === 'hunter', '只有獵燈人能指認');
-    must(g.order.includes(b.id) && SIDE[g.roles[b.id]] === 'good', '請選擇一位領航方玩家');
+    must(g.roles[p.id] === 'hunter', '只有刺客能指認');
+    must(g.order.includes(b.id) && SIDE[g.roles[b.id]] === 'good', '請選擇一位好人方玩家');
     const hit = g.roles[b.id] === 'keeper';
     finish(g, hit ? 'evil' : 'good', hit ? 'hit' : 'miss', b.id);
   },

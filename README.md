@@ -40,4 +40,4 @@ iPhone 上主畫面的 app 和 Safari 是分開的：要用 app 玩，就從 app
 
 ## 改規則
 
-人數配置在 `server.js` 最上面的 `TEAM`（每趟人數）和 `EVIL`（暗流人數）。角色文字在 `index.html` 的 `ROLE`。
+人數配置在 `server.js` 最上面的 `TEAM`（每趟人數）和 `EVIL`（壞人人數）。角色文字在 `index.html` 的 `ROLE`。

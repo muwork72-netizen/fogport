@@ -85,18 +85,18 @@ details summary::before{content:"＋";margin-right:8px}details[open] summary::be
 const $ = s => document.querySelector(s), app = $('#app');
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 
-const ROLE = {
-  keeper: ['守塔人', '你看得見暗流。但別太明顯：最後若被獵燈人認出來，就會輸掉整局。'],
-  lamp:   ['掌燈人', '你看得見守塔人的燈光。若有假燈人在場，你會看到兩盞，分不出真假。'],
-  sailor: ['水手', '你沒有額外情報。靠發言、投票和觀察找出暗流。'],
-  hunter: ['獵燈人', '就算三趟船都平安抵達，只要你認出守塔人，暗流仍然獲勝。'],
-  decoy:  ['假燈人', '在掌燈人眼中，你和守塔人一模一樣。去混淆他。'],
-  shade:  ['沉影', '守塔人看不見你。放心裝成好人。'],
-  loner:  ['獨潮', '你不認識同伴，同伴也不認識你。但守塔人看得見你。'],
-  tide:   ['暗流', '和同伴合作，讓三趟船沉沒。'],
+const ROLE = { // 名稱、給本人看的說明、給大家看的一句話
+  keeper: ['先知', '你知道誰是壞人。但別太明顯：最後若被刺客猜中，好人就輸了。', '知道誰是壞人，但要躲過刺客'],
+  lamp:   ['護衛', '你知道誰是先知，想辦法保護他。若有假先知在場，你會看到兩個人，分不出真假。', '知道誰是先知'],
+  sailor: ['平民', '你沒有額外情報。靠發言、投票和觀察找出壞人。', '沒有特殊能力'],
+  hunter: ['刺客', '就算三趟船都平安抵達，只要你猜中誰是先知，壞人仍然獲勝。', '最後可以猜先知，猜中就逆轉'],
+  decoy:  ['假先知', '在護衛眼中，你和先知一模一樣。去混淆他。', '護衛分不出他和先知'],
+  shade:  ['隱形人', '先知不知道你是壞人。放心裝成好人。', '先知看不到他'],
+  loner:  ['獨行俠', '你不知道其他壞人是誰，他們也不知道你。但先知看得到你。', '和其他壞人互不相識'],
+  tide:   ['壞人', '和同伴合作，讓三趟船沉沒。', '和同伴互相認識'],
 };
-const SIDE = { good: '領航方', evil: '暗流方' };
-const TAG = { evil: ['暗流方', 'r'], ally: ['你的同伴', 'r'], maybe: ['守塔人的燈光？', 'g'] };
+const SIDE = { good: '好人方', evil: '壞人方' };
+const TAG = { evil: ['壞人', 'r'], ally: ['你的同伴', 'r'], maybe: ['可能是先知', 'g'] };
 const COLORS = ['#f2a48f', '#f4dd9c', '#a5dcc1', '#9ccfe0', '#d9b6dc', '#f3bdcb', '#c9d98b', '#e0c3a0', '#b7c1ea', '#8fd3d0'];
 
 // ── 插圖 ──
@@ -218,11 +218,11 @@ const install = () => standalone ? '' : prompter ? '<button id="install" data-do
 if (isSecureContext) navigator.serviceWorker?.register('/sw.js').catch(() => {});
 
 const rules = () => `<details data-k="rules" ${open.has('rules') ? 'open' : ''}><summary>怎麼玩</summary><div style="display:grid;gap:10px;padding-bottom:12px">
-<p>玩家分成<b>領航方</b>和<b>暗流方</b>。領航方要讓三趟船平安抵達，暗流方要弄沉三趟。</p>
+<p>玩家分成<b>好人方</b>和<b>壞人方</b>。好人方要讓三趟船平安抵達，壞人方要弄沉三趟。</p>
 <p><b>組隊：</b>船長輪流當，每趟挑出指定人數的船員。</p>
-<p><b>表決：</b>所有人同時投票，贊成要過半，平手算否決。同一趟連續五次否決，暗流直接獲勝。</p>
-<p><b>出航：</b>船員祕密選「護航」或「鑿船」，領航方只能護航。有一個人鑿船就沉；7 人以上的第四趟要兩個人才會沉。</p>
-<p><b>指認：</b>三趟平安抵達後，獵燈人有一次機會指認守塔人，猜中就由暗流逆轉獲勝。</p>
+<p><b>表決：</b>所有人同時投票，贊成要過半，平手算否決。同一趟連續五次否決，壞人直接獲勝。</p>
+<p><b>出航：</b>船員祕密選「護航」或「鑿船」，好人方只能護航。有一個人鑿船就沉；7 人以上的第四趟要兩個人才會沉。</p>
+<p><b>指認：</b>三趟平安抵達後，刺客有一次機會指認先知，猜中就由壞人逆轉獲勝。</p>
 <p><b>羅盤（選用）：</b>第二、三、四趟結束後，持有者可查驗一人的陣營，然後把羅盤交給他。</p></div></details>`;
 
 const myCard = big => {
@@ -246,17 +246,17 @@ const seats = (o = {}) => `<ul class="seats">${S.players.map(p => {
 
 const joinURL = () => (/^(localhost|127\.)/.test(location.hostname) && S.lan ? S.lan : location.origin) + '/#' + S.code;
 const OPT = [
-  ['lamp', '掌燈人', '領航方。看得見守塔人'], ['decoy', '假燈人', '暗流方。在掌燈人眼中像守塔人'],
-  ['shade', '沉影', '暗流方。守塔人看不見他'], ['loner', '獨潮', '暗流方。和同伴互不相識'], ['compass', '羅盤', '道具。中途可查驗別人的陣營，建議 7 人以上'],
+  ['lamp', '護衛', '好人。知道誰是先知'], ['decoy', '假先知', '壞人。護衛分不出他和先知'],
+  ['shade', '隱形人', '壞人。先知看不到他'], ['loner', '獨行俠', '壞人。和其他壞人互不相識'], ['compass', '羅盤', '道具。中途可查驗別人是好人還是壞人，建議 7 人以上'],
 ];
 const EVIL = { 5: 2, 6: 2, 7: 3, 8: 3, 9: 3, 10: 4 };
 function lobby() {
   const n = S.players.length, h = isHost(), ev = EVIL[n], extra = ['decoy', 'shade', 'loner'].filter(k => S.opts[k]).length;
-  const why = n < 5 ? `還差 ${5 - n} 人才能開始` : extra > ev - 1 ? `${n} 人局最多選 ${ev - 1} 個暗流特殊角色` : '';
+  const why = n < 5 ? `還差 ${5 - n} 人才能開始` : extra > ev - 1 ? `${n} 人局最多選 ${ev - 1} 個壞人特殊角色` : '';
   return `<main><div class="row" style="align-items:center"><div><p class="dim">房間代碼</p><p class="serif code">${S.code}</p><button data-do="copy" style="margin-top:14px">${navigator.share ? '邀請朋友' : '複製邀請連結'}</button></div><div class="qr" id="qr"></div></div>
-  <section><h2>船員 ${n} 人</h2><p class="dim" style="margin:4px 0 10px">${n >= 5 ? `領航方 ${n - ev} 人，暗流方 ${ev} 人。` : ''}順序就是輪流當船長的順序，最好跟實際座位一樣。</p>
+  <section><h2>船員 ${n} 人</h2><p class="dim" style="margin:4px 0 10px">${n >= 5 ? `好人方 ${n - ev} 人，壞人方 ${ev} 人。` : ''}順序就是輪流當船長的順序，最好跟實際座位一樣。</p>
   ${seats({ tag: id => id === S.host ? '<small>房主</small>' : '', tail: id => h ? `<button class="mini" data-do="up" data-id="${id}" aria-label="上移 ${nm(id)}">上移</button>${id === S.me ? '' : `<button class="mini" data-do="kick" data-id="${id}" aria-label="移除 ${nm(id)}">移除</button>`}` : '' })}</section>
-  <section><h2>角色與道具</h2><p class="dim" style="margin:4px 0">守塔人和獵燈人每局都有。${h ? '' : '其他由房主決定。'}</p>${OPT.map(([k, t, d]) => `<label class="opt"><input type="checkbox" id="o-${k}" data-opt="${k}" ${S.opts[k] ? 'checked' : ''} ${h ? '' : 'disabled'}><span><b>${t}</b><small>${d}</small></span></label>`).join('')}</section>
+  <section><h2>角色與道具</h2><p class="dim" style="margin:4px 0">先知和刺客每局都有。${h ? '' : '其他由房主決定。'}</p>${OPT.map(([k, t, d]) => `<label class="opt"><input type="checkbox" id="o-${k}" data-opt="${k}" ${S.opts[k] ? 'checked' : ''} ${h ? '' : 'disabled'}><span><b>${t}</b><small>${d}</small></span></label>`).join('')}</section>
   ${rules()}<button class="text" data-do="leave">${arm === 'leave' ? '再按一次就離開' : '離開房間'}</button></main>
   <div class="bar">${h ? `<button class="go" data-do="start" ${why ? 'disabled' : ''}>${why || '發身分，開始遊戲'}</button>` : `<p style="text-align:center">${why || '等房主開始遊戲'}</p>`}</div>`;
 }
@@ -276,7 +276,7 @@ const lastNote = () => {
 const logs = () => {
   const g = S.game, c = g.compass;
   return `<details data-k="log" ${open.has('log') ? 'open' : ''}><summary>表決與航行紀錄</summary>${g.log.length ? [...g.log].reverse().map(l => `<div class="log"><b>第 ${l.round + 1} 趟　${nm(l.leader)} 提名 ${names(l.team)}</b><br>贊成：${names(l.yes)}<br>反對：${names(l.no)}<br>${l.ok ? (l.win === undefined ? '通過，航行中' : l.win ? `抵達${l.fails ? `（${l.fails} 人鑿船）` : ''}` : `沉沒（${l.fails} 人鑿船）`) : '否決'}</div>`).join('') : '<p class="dim">還沒有紀錄。</p>'}${c?.log.length ? `<div class="log"><b>羅盤</b><br>${c.log.map(x => `${nm(x.by)} 查驗了 ${nm(x.to)}`).join('<br>')}</div>` : ''}</details>
-  <details data-k="roles" ${open.has('roles') ? 'open' : ''}><summary>本局有哪些角色</summary>${[...new Set(g.inPlay)].map(r => { const n = g.inPlay.filter(x => x === r).length; return `<div class="log"><b>${ROLE[r][0]}${n > 1 ? ' ×' + n : ''}</b>　${SIDE['hunter decoy shade loner tide'.includes(r) ? 'evil' : 'good']}</div>`; }).join('')}</details>${rules()}
+  <details data-k="roles" ${open.has('roles') ? 'open' : ''}><summary>本局有哪些角色</summary>${[...new Set(g.inPlay)].map(r => { const n = g.inPlay.filter(x => x === r).length; return `<div class="log"><b>${ROLE[r][0]}${n > 1 ? ' ×' + n : ''}</b>　${SIDE['hunter decoy shade loner tide'.includes(r) ? 'evil' : 'good']}<br><span class="dim">${ROLE[r][2]}</span></div>`; }).join('')}</details>${rules()}
   ${isHost() && g.phase !== 'over' ? `<button class="text" data-do="again">${arm === 'again' ? '再按一次就結束這局' : '結束這局，回到大廳'}</button>` : ''}
   <button class="text" data-do="exit">${arm === 'exit' ? '再按一次就回首頁（輸入代碼可以回來）' : '先回首頁'}</button>`;
 };
@@ -291,7 +291,7 @@ function game() {
     body = `<h2>你的身分</h2>${myCard(true)}${seats({ tag: doneTag })}`;
     bar = done(me) ? wait(all) : '<button class="go" data-do="ready">我看完了</button>';
   } else if (g.phase === 'team') {
-    body = `${lastNote()}<div><h2>${cap ? `你是船長，挑 ${size} 位船員` : `${nm(g.leader)} 正在挑 ${size} 位船員`}</h2><p class="dim" style="margin-top:4px">${g.rejects === 4 ? '最後一次機會：這次再否決，暗流就獲勝。' : '大家討論，船長做決定。船長可以選自己。'}</p></div>${seats({ on: g.pick, pick: cap ? () => true : null })}`;
+    body = `${lastNote()}<div><h2>${cap ? `你是船長，挑 ${size} 位船員` : `${nm(g.leader)} 正在挑 ${size} 位船員`}</h2><p class="dim" style="margin-top:4px">${g.rejects === 4 ? '最後一次機會：這次再否決，壞人就獲勝。' : '大家討論，船長做決定。船長可以選自己。'}</p></div>${seats({ on: g.pick, pick: cap ? () => true : null })}`;
     bar = cap ? `<button class="go" data-do="propose" ${g.pick.length === size ? '' : 'disabled'}>${g.pick.length === size ? '送出名單，開始表決' : `已選 ${g.pick.length} / ${size}`}</button>` : `<p style="text-align:center">船長已選 ${g.pick.length} / ${size}</p>`;
   } else if (g.phase === 'vote') {
     body = `<div><h2>讓這組人出航嗎？</h2><p style="margin-top:6px">${nm(g.leader)} 提名：<b>${names(g.pick)}</b></p></div>${seats({ on: g.pick, tag: id => done(id) ? '<small class="g">已投</small>' : '' })}`;
@@ -306,10 +306,10 @@ function game() {
     bar = mine ? `<button class="go" data-do="compass" ${sel ? '' : 'disabled'}>${sel ? '查驗 ' + nm(sel) : '選一位玩家'}</button>` : `<p style="text-align:center">等 ${nm(c.holder)}</p>`;
   } else if (g.phase === 'hunt') {
     const mine = g.hunter === me;
-    body = `${lastNote()}<div><h2>${mine ? '認出守塔人' : `獵燈人是 ${nm(g.hunter)}`}</h2><p class="dim" style="margin-top:4px">${mine ? '先和同伴討論，只有一次機會。' : '三趟船都到了，他還有一次機會指認守塔人。暗流方可以公開討論。'}</p></div>${seats({ on: [sel], pick: mine ? id => id !== me && !g.my.sees.some(s => s.id === id) : null })}`;
+    body = `${lastNote()}<div><h2>${mine ? '認出先知' : `刺客是 ${nm(g.hunter)}`}</h2><p class="dim" style="margin-top:4px">${mine ? '先和同伴討論，只有一次機會。' : '三趟船都到了，他還有一次機會指認先知。壞人方可以公開討論。'}</p></div>${seats({ on: [sel], pick: mine ? id => id !== me && !g.my.sees.some(s => s.id === id) : null })}`;
     bar = mine ? `<button class="bad" data-do="hunt" ${sel ? '' : 'disabled'}>${sel ? '指認 ' + nm(sel) : '選一位玩家'}</button>` : `<p style="text-align:center">等 ${nm(g.hunter)} 指認</p>`;
   } else {
-    const e = g.end, why = { rejects: '連續五次否決，船始終沒能出港。', sunk: '三趟船都沉沒了。', hit: `獵燈人認出了守塔人 ${nm(e.target)}。`, miss: `獵燈人指認了 ${nm(e.target)}，但認錯人了。` }[e.why];
+    const e = g.end, why = { rejects: '連續五次否決，船始終沒能出港。', sunk: '三趟船都沉沒了。', hit: `刺客認出了先知 ${nm(e.target)}。`, miss: `刺客指認了 ${nm(e.target)}，但認錯人了。` }[e.why];
     body = `<div class="note ${e.side}" style="padding:22px"><h2 style="font-size:36px">${SIDE[e.side]}獲勝</h2><p style="margin-top:8px">${why}</p><p style="margin-top:4px;font-weight:700">${g.my.side === e.side ? '你贏了' : '你輸了'}</p></div>
     ${seats({ on: [e.target], tag: id => `<small class="${'hunter decoy shade loner tide'.includes(g.roles[id]) ? 'r' : 'g'}" style="font-size:15px;font-weight:700">${ROLE[g.roles[id]][0]}</small>` })}`;
     bar = isHost() ? '<button class="go" data-do="again">再來一局</button>' : '<p style="text-align:center">等房主開下一局</p>';
